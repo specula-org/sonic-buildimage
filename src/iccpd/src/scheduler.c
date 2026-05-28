@@ -172,6 +172,13 @@ int scheduler_csm_read_callback(struct CSM* csm)
     if (ntohs(ldp_hdr->msg_len) >= MSG_L_INCLUD_U_BIT_MSG_T_L_FIELDS)
     {
         data_len = ntohs(ldp_hdr->msg_len) - MSG_L_INCLUD_U_BIT_MSG_T_L_FIELDS;
+        if (sizeof(LDPHdr) + data_len > CSM_BUFFER_SIZE)
+        {
+            ICCPD_LOG_ERR("ICCP_FSM", "Peer disconnect for oversize data error; length[%d] msg_type[0x%x] ",
+                          ntohs(ldp_hdr->msg_len), ntohs(ldp_hdr->msg_type));
+            SYSTEM_INCR_INVALID_PEER_MSG_COUNTER(system_get_instance());
+            goto recv_err;
+        }
     }
     else
     {
@@ -893,4 +900,3 @@ void scheduler_csm_socket_cleanup(struct CSM* csm, int location)
     }
     csm->sock_fd = -1;
 }
-
